@@ -1,39 +1,66 @@
-function MovieItem({ movie, onDelete, onToggle }) {
+import React, { useState, useEffect, useRef } from 'react';
+
+const MovieItem = ({ movie, onWatchNow }) => {
+  const [timeLeft, setTimeLeft] = useState(movie.duration);
+  const [isRunning, setIsRunning] = useState(false);
+  const [isFinished, setIsFinished] = useState(false);
+  const timerRef = useRef(null);
+
+  const startCountdown = () => {
+    setIsRunning(true);
+    setIsFinished(false);
+  };
+
+  const resetCountdown = () => {
+    setIsRunning(false);
+    setIsFinished(false);
+    setTimeLeft(movie.duration);
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+    }
+  };
+
+  useEffect(() => {
+    if (isRunning && timeLeft > 0) {
+      timerRef.current = setInterval(() => {
+        setTimeLeft((prevTime) => prevTime - 1);
+      }, 1000);
+    } else if (timeLeft === 0 && isRunning) {
+      clearInterval(timerRef.current);
+      setIsRunning(false);
+      setIsFinished(true);
+    }
+
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+    };
+  }, [isRunning, timeLeft]);
+
   return (
-    <li className="flex justify-between items-center border rounded-xl px-5 py-4">
-      <div>
-        <p
-          className={`font-medium ${
-            movie.watched
-              ? "line-through text-slate-400"
-              : "text-slate-800"
-          }`}
-        >
-          {movie.name}
-        </p>
-        <p className="text-sm text-amber-500">
-          {"★".repeat(movie.rating)}
-          {"☆".repeat(5 - movie.rating)}
-        </p>
-      </div>
-
-      <div className="flex gap-2">
-        <button
-          onClick={() => onToggle(movie.id)}
-          className="text-xs px-3 py-1 rounded-lg border hover:bg-slate-100"
-        >
-          {movie.watched ? "Unwatch" : "Watched"}
+    <div className='flex justify-between items-center border rounded-xl px-5 py-4'>
+      <h2>{movie.title}</h2>
+      {isFinished ? (
+        <button onClick={() => onWatchNow(movie.id)} >
+          Watch Now
         </button>
-
-        <button
-          onClick={() => onDelete(movie.id)}
-          className="bg-red-400 text-white px-3 py-1 rounded-lg hover:bg-red-600"
-        >
-          Delete
-        </button>
-      </div>
-    </li>
+      ) : (
+        <div>
+          <p>Time Left: {timeLeft}s</p>
+          {!isRunning ? (
+            <button className='border' onClick={startCountdown}>
+              Start Countdown
+            </button>
+          ) : (
+            <button onClick={resetCountdown}>
+              Reset
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
-}
+};
 
 export default MovieItem;
