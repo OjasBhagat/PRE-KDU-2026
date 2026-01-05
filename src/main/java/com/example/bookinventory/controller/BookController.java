@@ -37,4 +37,8 @@ public class BookController {
         bookService.deleteBook(id);
         return "SUCCESS";
     }
+    @GetMapping("book/author/{author_name}")
+    public List<Book> findByAuthor(@PathVariable String author_name){
+        return bookService.findAuthor(author_name);
+    }
 }

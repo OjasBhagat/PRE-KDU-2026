@@ -6,15 +6,25 @@ public class Book {
     private UUID id;
     private String title;
     private String author;
+    private Integer price;
 
     public Book(){
     }
 
-    public Book(UUID id, String title, String author) {
+    public Book(UUID id, String title, String author , Integer price) {
         this.id = id;
         this.author = author;
         this.title = title;
+        this.price = price;
 
+    }
+
+    public Integer getPrice() {
+        return price;
+    }
+
+    public void setPrice(Integer price) {
+        this.price = price;
     }
 
     public UUID getId() {

@@ -33,4 +33,7 @@ public class BookService {
     public void deleteBook(UUID id){
         bookStorage.deleteBook(id);
     }
+    public List<Book> findAuthor(String author_name){
+        return bookStorage.findAuthor(author_name);
+    }
 }
